@@ -1,0 +1,74 @@
+import random
+
+class AdventureGame:
+    def __init__(self): # Corrected the typo: _init_ to __init__
+        self.location = 'starting point'
+        self.inventory = []
+        self.game_state = {
+            'starting point': {
+                'description': "You are at the entrance of a dark forest. Paths lead north and east.",
+                'north': 'cave entrance',
+                'east': 'abandoned village'
+            },
+            'cave entrance': {
+                'description': "A dark cave looms in front of you. You can go back south or enter the cave.",
+                'south': 'starting point',
+                'enter': 'inside cave'
+            },
+            'abandoned village': {
+                'description': "You arrive at a desolate village. There’s a well and a path to the west.",
+                'west': 'starting point',
+                'inspect well': 'You find an old rope.'
+            },
+            'inside cave': {
+                'description': "Inside, you see a glittering treasure chest and an exit back outside.",
+                'exit': 'cave entrance',
+                'inspect chest': 'You find a golden amulet.'
+            }
+        }
+
+    def get_location_description(self):
+        return self.game_state[self.location]['description']
+
+    def update_location(self, direction):
+        if direction in self.game_state[self.location]:
+            self.location = self.game_state[self.location][direction]
+            return f"You move {direction}.\n{self.get_location_description()}"
+        else:
+            return "You can't go that way."
+
+    def inspect(self, item):
+        if f'inspect {item}' in self.game_state[self.location]:
+            found_item = self.game_state[self.location][f'inspect {item}']
+            self.inventory.append(found_item)
+            return f"You inspect the {item} and find: {found_item}"
+        else:
+            return "There's nothing special about that."
+
+    def handle_command(self, command):
+        if command in ["north", "south", "east", "west", "enter", "exit"]:
+            return self.update_location(command)
+        elif command.startswith("inspect "):
+            item = command.split(" ", 1)[1]
+            return self.inspect(item)
+        elif command == "inventory":
+            return f"Your inventory: {', '.join(self.inventory) if self.inventory else 'Empty'}"
+        else:
+            return "I don't understand that command."
+
+def play_game():
+    game = AdventureGame()
+    print("Welcome to the Adventure Game!")
+    print(game.get_location_description())
+
+    while True:
+        command = input("\nWhat do you want to do? ").strip().lower()
+        if command in ["quit", "exit"]:
+            print("Thanks for playing!")
+            break
+        else:
+            response = game.handle_command(command)
+            print(response)
+
+# Run the game
+play_game()
